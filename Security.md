@@ -1,46 +1,96 @@
 # Security
 
-## Threat model
+Collaboration means accepting data and influence from another person's machine.
+This page states what the add-on protects against, what it does **not** protect
+against, and how to configure it safely. Operational setup is covered in
+[[Connectivity and Relay]] and [[Hosting a Relay]].
 
-The add-on is designed for collaborating with people you trust, over networks you
-control or tunnel. It is **not** a confidentiality or strong-identity system.
+## What is protected
 
-- **No encryption by default.** ENet/UDP and the rendezvous HTTP are plaintext.
-  Use WireGuard, SSH, or a TLS-terminated reverse proxy if traffic must be
-  confidential.
-- Invitation codes are **temporary credentials** (default TTL 600 seconds), not
-  identities. Anyone with a valid room code and token can join unless the host
-  has enabled approval or the relay has a password.
-- The relay password is a shared server gate, not per-user authentication. It is
-  sent over plaintext ENet/UDP on registration.
+- **No object deserialization.** Wire payloads are plain dictionaries encoded
+  with `var_to_bytes`. Godot's `Object`/script encoding is never enabled on the
+  wire, so a peer cannot smuggle a serialized `Object`, resource, or script into
+  the host.
+- **Bounded packets.** Every packet is validated for magic, protocol version,
+  message type, and payload length (`MAX_PACKET_PAYLOAD`, 4 MiB). Per-type
+  validators cap string lengths, array sizes, operation batch sizes
+  (`MAX_OPS_PER_MESSAGE`), and file-transfer chunk sizes (`MAX_TRANSFER_CHUNK`,
+  512 KiB). Oversized or malformed packets are dropped before decoding.
+- **Admitted-peers-only processing.** Only handshake messages are processed from
+  peers that have not been admitted. A connected-but-unapproved client cannot
+  submit scene, save, or transfer messages.
+- **Host approval (opt-in).** `security/approve_joins` is off by default for
+  zero-configuration LAN use. When enabled, a new participant is held in
+  `JOIN_PENDING` until the host approves it, and cannot submit workspace work
+  before admission.
+- **Invite token.** When required, a HELLO token is compared using a
+  constant-time comparison (`CollabSessionCoordinator._constant_time_equal`) to
+  resist trivial timing attacks. Tokens are per-session and temporary.
+- **Path safety.** Project transfers reject absolute paths, `..` traversal, and
+  symlink escapes via `CollabPathGuard`, before any filesystem operation. All
+  writes stay inside the explicitly approved destination directory. The host
+  never accepts an arbitrary host filesystem path from a client.
+- **Rate limiting.** `CollabRateLimiter` bounds join attempts, operation rates,
+  and rendezvous lookups; the rendezvous server also rate-limits failed lookups
+  per IP.
+- **No auto-execution.** Transferred scripts are never executed and downloaded
+  projects are never opened or run automatically. The user opens a downloaded
+  project manually.
+- **Inline resource limits.** Embedded resources travel inline only up to 64 KiB,
+  and inline payloads that reference scripts or packed scenes are refused.
+- **Clean teardown.** Closing a session closes the ENet peer and removes any
+  UPnP mapping; disabling the plugin tears everything down.
 
-## Protections
+## What is not protected
 
-- **Host approval (opt-in).** New participants can be held in `JOIN_PENDING`
-  until the host approves or denies them. Enable it on untrusted networks.
-- **Session tokens.** Relay and direct sessions can require the token embedded in
-  the invitation. The relay enforces the room token at registration.
-- **Relay password.** Setting `GODOT_COLLAB_RELAY_PASSWORD` requires a matching
-  password before a room can be created or joined. The relay compares SHA-256
-  hashes in constant time, avoids logging the secret, and rejects before any room
-  or mirror state is created. The password is not embedded in invitation codes,
-  not written to `EditorSettings`, and not stored by the rendezvous service.
-- **Bounded input.** Message types and sizes, scene-operation rates, transfer
-  sizes, recursion depth and container element counts are capped. The wire
-  decoder rejects malformed, oversized or wrongly shaped packets.
-- **No object serialization on the wire.** `var_to_bytes(payload, true)` and
-  `bytes_to_var(..., true)` are never used, so peers cannot send serialized
-  `Object`s or scripts.
-- **Path safety.** `CollabPathGuard` rejects absolute paths, traversal and
-  symlink escapes before any filesystem operation. Transferred files are written
-  to disk, never executed or imported.
-- **Inline resource limits.** Embedded resources are capped (64 KiB); inline
-  payloads carrying scripts or packed scenes are refused.
-- **Rendezvous hardening.** The lookup service validates input, rate-limits
-  failed lookups, stores entries in memory only, and never carries session
-  traffic.
-- **Clean disable.** Disabling the plugin tears down peers, timers, callbacks and
-  UPnP mappings.
+- **Confidentiality.** ENet UDP traffic is **not encrypted**. Anyone able to
+  observe the traffic can read it. The add-on makes no confidentiality claim.
+- **Authentication/identity.** The invite token is a shared bearer secret, not a
+  verified identity. Anyone who obtains the code/token can attempt to join (the
+  host still has to approve). There is no public-key identity, no signed
+  handshake, and no replay protection beyond short code expiry.
+- **Man-in-the-middle.** Without transport encryption there is no protection
+  against an active network attacker.
+- **Interfaces expose endpoints.** Direct invites contain a host IP and port.
+  Treat direct invite strings as sensitive.
+
+## Invitation codes
+
+- Invitation codes are **temporary credentials**, not permanent identities.
+  Short codes expire (`INVITE_TTL_SECONDS`, default 600 s) and are refreshed by
+  the host while the session is open; codes are unregistered on session close.
+- Do not post invitation codes publicly. Prefer sharing them out of band.
+
+## Rendezvous service
+
+- Ships configured for localhost/plain HTTP. The relay Docker image runs it
+  alongside the relay on `9080/tcp` (plain HTTP); for any non-local use, run it
+  behind TLS (reverse proxy) and treat codes as secrets. It maps codes to
+  endpoints (**direct `ip:port` or relay rooms**) and rate-limits failed lookups,
+  but it does not authenticate hosts.
+- The rendezvous service does not relay session traffic.
+- A long relay invitation embeds the rendezvous URL; pasting it auto-configures
+  the client's rendezvous setting. This is a convenience for reachability, not a
+  trust decision — the session token still gates the connection.
+
+## Relay server
+
+- The relay forwards opaque `CollabRelayProtocol` frames between peers in a room.
+  It does not parse application payloads or authenticate individual peers beyond
+  the room token it was given at registration. Anyone who learns a room code
+  *and* its token can join (unless the relay is password-protected).
+- **Optional relay password.** When the operator sets
+  `GODOT_COLLAB_RELAY_PASSWORD`, every `REGISTER` frame must carry the matching
+  password or the relay rejects it before creating/joining a room. This prevents
+  strangers from using an open relay and from creating rooms/projects without
+  the secret. The comparison is done on SHA-256 hashes in constant time to avoid
+  leaking the password through string-compare timing. It is an access gate, not
+  encryption: the password travels over plaintext ENet/UDP, is held in memory by
+  the editor (never `EditorSettings`), and is deliberately **not** embedded in
+  invitation codes or stored by the rendezvous — share it out of band.
+- Relay traffic is plain ENet/UDP and is **not encrypted**; add WireGuard/SSH or
+  another tunnel if confidentiality is required. A relay password does not change
+  this.
 
 ## Relay password details
 
@@ -59,11 +109,8 @@ control or tunnel. It is **not** a confidentiality or strong-identity system.
 - Put a password on any relay reachable from the public internet.
 - Share invitation codes and relay passwords out of band, and rotate the relay
   password if it leaks.
-- Prefer LAN or a trusted network for testing; run the relay and rendezvous behind
-  a VPN or TLS reverse proxy for wider use.
-- Set conservative per-file/total transfer limits and a dedicated download
-  directory.
+- Prefer LAN or a trusted network for testing; for wider use, run the relay and
+  rendezvous behind a VPN or a TLS-terminated reverse proxy.
+- Set conservative **per-file** and **total transfer** limits and a dedicated
+  download directory.
 - Only approve participants you expect.
-
-See [docs/SECURITY.md](https://github.com/F1dg3tXD/godot-collab/blob/main/docs/SECURITY.md)
-for the full threat model.

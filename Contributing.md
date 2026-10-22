@@ -49,9 +49,13 @@ Run before proposing a change:
 python3 tools/rendezvous_server/test_rendezvous.py
 ```
 
-When behavior changes, update the relevant documentation (README, ARCHITECTURE,
-SECURITY, TESTING, LIMITATIONS) and the test suite together. Add checks for new
-wire fields, caps and safety rules rather than relying on manual testing.
+When behavior changes, update the relevant documentation and the test suite
+together. The project wiki is the documentation home: update [[Architecture]],
+[[Security]], [[Testing]] and [[Limitations]] as applicable, plus the user-facing
+pages ([[Getting Started]], [[Invitation Codes]],
+[[Scene and File Collaboration]], [[Connectivity and Relay]],
+[[Hosting a Relay]], [[Settings Reference]], [[FAQ]]). Add checks for new wire
+fields, caps and safety rules rather than relying on manual testing.
 
 ## Repository layout
 
@@ -75,8 +79,9 @@ addons/godot_collab/
 tests/minimal_project/         minimal project for manual two-editor tests
 tools/rendezvous_server/       stdlib HTTP rendezvous + tests
 tools/relay_server/            relay, wrappers, Dockerfile, compose
-docs/                          architecture, limitations, security, testing
 ```
+
+Documentation lives in this wiki; the repository has no `docs/` directory.
 
 ## Pull requests
 

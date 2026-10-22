@@ -46,13 +46,10 @@ project files under a host-authoritative model.
 | [[Limitations]] | What is not implemented or verified |
 | [[Contributing]] | Repository conventions and verification commands |
 
-The authoritative in-repository documents remain
-[README.md](https://github.com/F1dg3tXD/godot-collab/blob/main/README.md),
-[ARCHITECTURE.md](https://github.com/F1dg3tXD/godot-collab/blob/main/docs/ARCHITECTURE.md),
-[SECURITY.md](https://github.com/F1dg3tXD/godot-collab/blob/main/docs/SECURITY.md),
-[TESTING.md](https://github.com/F1dg3tXD/godot-collab/blob/main/docs/TESTING.md) and
-[LIMITATIONS.md](https://github.com/F1dg3tXD/godot-collab/blob/main/docs/LIMITATIONS.md).
-This wiki summarizes them and is kept in sync with released behavior.
+This wiki is the documentation home and the authoritative reference for behavior,
+architecture, security, testing and limitations. The in-repository
+[README](https://github.com/F1dg3tXD/godot-collab/blob/main/README.md) covers
+installation and links here for everything else.
 
 ## Requirements
 
