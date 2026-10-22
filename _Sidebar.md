@@ -1,6 +1,6 @@
 **Godot Collab**
 
-- [[Home]]
+- [[Godot Collab]]
 - [[Getting Started]]
 
 **Using it**
