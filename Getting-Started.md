@@ -70,6 +70,9 @@ same server work with no manual setup. A direct invitation is `gc1.…`.
 
 ## Next steps
 
+- [[Invitation Codes]] explains what each code contains and how sharing works.
+- [[Scene and File Collaboration]] covers editing, conflicts, saving and files.
 - [[Connectivity and Relay]] for deployment, passwords and Docker.
-- [[Architecture]] for how operations, files and saving work.
-- [[Limitations]] before relying on behavior in production.
+- [[Settings Reference]] for every preference and its default.
+- [[FAQ]] for quick answers, and [[Limitations]] before relying on behavior in
+  production.

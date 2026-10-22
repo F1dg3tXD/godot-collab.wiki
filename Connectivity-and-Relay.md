@@ -122,5 +122,6 @@ It is a convenience cache for late joiners, not a backup. `project.godot` is
 stored only from the initial pull; later `PROJECT_SETTINGS` changes are applied
 live to clients but not written into the mirror.
 
-See the in-repository
+Deployment details, Docker, systemd, TLS and upgrade notes are on
+[[Hosting a Relay]]. See also the in-repository
 [relay server README](https://github.com/F1dg3tXD/godot-collab/blob/main/tools/relay_server/README.md).

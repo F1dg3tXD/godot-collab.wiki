@@ -2,13 +2,27 @@
 
 - [[Home]]
 - [[Getting Started]]
+
+**Using it**
+
+- [[Invitation Codes]]
+- [[Scene and File Collaboration]]
 - [[Connectivity and Relay]]
+- [[Settings Reference]]
+- [[Troubleshooting]]
+- [[Limitations]]
+
+**Hosting**
+
+- [[Hosting a Relay]]
+
+**Reference**
+
 - [[Architecture]]
 - [[Security]]
 - [[Testing]]
-- [[Troubleshooting]]
-- [[Limitations]]
 - [[Contributing]]
+- [[FAQ]]
 
 **Repository**
 

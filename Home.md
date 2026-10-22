@@ -33,8 +33,13 @@ project files under a host-authoritative model.
 | Page | Contents |
 | --- | --- |
 | [[Getting Started]] | Install, host/join a session, workspace modes |
-| [[Connectivity and Relay]] | Direct, short codes, relay, passwords, Docker |
-| [[Architecture]] | Components, protocol, scene/file sync, presence |
+| [[Invitation Codes]] | `gc1`/`gc2`/short codes, expiry, safety |
+| [[Scene and File Collaboration]] | Editing, conflicts, saving, file sync, download, Git presence |
+| [[Connectivity and Relay]] | Direct, short codes, relay, passwords |
+| [[Hosting a Relay]] | Deployment, Docker, systemd, mirror, TLS and upgrades |
+| [[Settings Reference]] | Every `godot_collab/*` Editor Setting and its default |
+| [[FAQ]] | Common questions answered briefly |
+| [[Architecture]] | Components, protocol, scene/file sync, presence internals |
 | [[Security]] | Threat model, protections, safe configuration |
 | [[Testing]] | Headless suite and two-editor manual checks |
 | [[Troubleshooting]] | Common problems and fixes |
