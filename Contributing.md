@@ -41,7 +41,7 @@ Run before proposing a change:
 ~/.apps/Godot/Godot_v4.7.2-stable_linux.x86_64 --headless --editor --quit 2>&1 \
   | grep -iE "SCRIPT ERROR|Parse Error|Compile Error|Failed to load"
 
-# Headless suite (expect 397 checks, 0 failures / RESULT: PASS)
+# Headless suite (expect 412 checks, 0 failures / RESULT: PASS)
 ~/.apps/Godot/Godot_v4.7.2-stable_linux.x86_64 --headless \
   --script addons/godot_collab/tests/run_tests.gd
 

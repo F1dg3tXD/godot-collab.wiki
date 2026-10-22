@@ -217,7 +217,14 @@ overwriting whole `.tscn` files is not an acceptable design. Instead:
   created in the Inspector, a texture dragged from the filesystem) is serialised
   to text via a temporary `.tres` and sent inline (`VALUE_RESOURCE_INLINE`,
   capped at `MAX_INLINE_RESOURCE_TEXT = 64 KiB`); the receiver writes a temp
-  `.tres`, loads it, and deletes it. Both directions refuse payloads containing
+  `.tres`, loads it with `CACHE_MODE_IGNORE`, detaches it from that temp path
+  (`set_path("")`), and deletes the file. Detaching is required: a resource that
+  keeps its `user://` path is saved as an external reference instead of an
+  embedded sub-resource, and the deleted temp file makes that scene log load
+  errors on the next open. On startup the add-on also strips such stale
+  `[ext_resource]` references (and replaces their uses with `null`) from
+  `.tscn`/`.escn`/`.tres` files left by older builds. Both directions refuse
+  payloads containing
   executable/referenced content (`type="script"`, `type="packedscene"`,
   `script = ExtResource`, …) so an inline resource can never carry code. A peer
   that cannot resolve a **path-backed** resource (the file has not arrived yet)

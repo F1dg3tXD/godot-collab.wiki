@@ -13,8 +13,9 @@ See also [[Testing]] for what the automated suite does and does not cover.
   encode/decode for the general property set (including **slash sub-property
   names**, **null object properties**, and an **embedded-resource round-trip**),
   **inline-resource safety** (script/packed-scene/oversized payloads refused),
-  **settings defaults**, file-sync path predicates + baseline scanning
-  (including `addons/` exclusion and **open-scene protection**), node-id
+  temp-path detachment and stale temp-reference repair, **settings defaults**,
+  file-sync path predicates + baseline scanning (including `addons/` exclusion
+  and **open-scene protection**), node-id
   reconciliation, **pending-resource queueing/resolution**, an ENet loopback
   handshake/cursor/disconnect flow, a two-scene loopback
   snapshot/host<->peer edit-propagation flow, a **general inspector-property**

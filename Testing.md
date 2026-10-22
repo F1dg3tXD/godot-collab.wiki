@@ -19,7 +19,7 @@ cd /path/to/godot-colab
   is printed individually.
 - Baseline noise at exit includes ~19 leaked `ObjectDB` instances and 3 resources
   still in use (pre-existing, not test failures).
-- The suite (currently **397 checks**) covers: protocol framing/validation (bad
+- The suite (currently **412 checks**) covers: protocol framing/validation (bad
   magic, truncated packets, oversized payloads, non-dictionary payloads, the
   `CURSOR_UPDATE` `3d`/`2d` view shapes, and the
   workspace message types `WORKSPACE_REQUEST`/`WORKSPACE_RESULT`/`FILE_APPLY`/
@@ -35,7 +35,10 @@ cd /path/to/godot-colab
   transforms, AABBs, `StringName`, arrays, dictionaries; refusal of containers
   holding live `Object`s; **null object properties** encode as `null`; an
   **embedded-resource round-trip**), **inline-resource safety** (GDScript/
-  PackedScene/oversized/empty inline payloads refused), **pending-resource
+  PackedScene/oversized/empty inline payloads refused; the rebuilt resource is
+  detached from its temp path and saves as a sub-resource), **stale temp
+  reference repair** (old `user://godot_collab_*` `[ext_resource]` references are
+  stripped and their uses become `null`), **pending-resource
   queueing and resolution** (an unresolved path resource is queued, resolves on a
   later poll, and times out to a conflict; the queue is capped),
   **settings defaults**

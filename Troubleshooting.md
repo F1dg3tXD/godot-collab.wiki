@@ -11,6 +11,23 @@ godot --headless --import
 
 The relay wrapper `run.sh` and the Docker build do this automatically.
 
+## `Cannot open file 'user://godot_collab_recv_...tres'`
+
+Older builds externalised an inline resource to a temporary `user://` file and
+then deleted it. The scene itself is intact; the missing resource only produced
+a load error. Current builds detach the rebuilt resource from its temp path, so
+new saves embed it as a sub-resource.
+
+On plugin load the add-on also repairs existing text scenes/resources: it strips
+stale `user://godot_collab_recv_*` / `user://godot_collab_inline_*`
+`[ext_resource]` declarations and replaces their uses with `null`. The temp file
+and its content are gone, so the affected property cannot be reconstructed.
+
+If the message appears once after upgrading, reopen the project; the repair runs
+at startup. A scene that is already open may keep the null property in memory
+until it is reopened. Binary `.scn`/`.res` files cannot be repaired textually;
+re-save those from the editor after opening them.
+
 ## Relay connection fails or falls back to direct
 
 - Confirm **Use a relay server** is ticked and the address is correct
