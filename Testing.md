@@ -7,7 +7,7 @@
   --script addons/godot_collab/tests/run_tests.gd
 ```
 
-Expected result: **396 checks, 0 failures** and `RESULT: PASS`. A failure prints
+Expected result: **397 checks, 0 failures** and `RESULT: PASS`. A failure prints
 each failed check and exits non-zero. Baseline noise at exit includes ~19 leaked
 `ObjectDB` instances and 3 resources still in use (pre-existing).
 

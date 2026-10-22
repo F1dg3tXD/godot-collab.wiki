@@ -5,7 +5,7 @@ Do not assume more than is listed here.
 
 ## Verification status
 
-- The headless suite passes (396 checks, 0 failures), but GUI-only behavior is
+- The headless suite passes (397 checks, 0 failures), but GUI-only behavior is
   **not** covered by it: dock/toolbar state, cursor drawing, approval prompts,
   shared-save UI, project download and 2D cursor rendering require two
   interactive editors.

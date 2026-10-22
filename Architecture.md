@@ -125,13 +125,16 @@ traversal and symlink escapes, so all writes stay inside the approved workspace.
 ## Presence
 
 - 3D pointers are sampled in `_forward_3d_gui_input`; 2D pointers are sampled by
-  polling the editor's 2D viewport every frame. Regular add-ons are not in the
-  engine's internal "over" editor list, so `_forward_canvas_gui_input` cannot be
-  relied on (it remains as a secondary path). The polling approach is adapted
-  from [GodotTogether](https://github.com/Wolfyxon/GodotTogether).
-- 2D canvas positions are computed with
-  `Viewport.get_final_transform() * Viewport.get_canvas_transform()`; the editor's
-  pan/zoom lives in the global canvas transform, not `get_canvas_transform()`.
+  polling the editor's 2D viewport every frame. Canvas input forwarding is not
+  reliably delivered to regular add-ons, so `_forward_canvas_gui_input` remains
+  only a secondary path. The polling approach is adapted from
+  [GodotTogether](https://github.com/Wolfyxon/GodotTogether).
+- 2D canvas positions are read in the embedding `SubViewportContainer`'s local
+  space (bounds-checked against its visible rect) and mapped with the inverse of
+  `Viewport.get_final_transform()`. The editor's pan/zoom lives in the global
+  canvas transform, which that transform includes (plain
+  `get_canvas_transform()` is identity). A stretch shrink, if the editor ever
+  uses one, is divided out first.
 - Remote 3D participants get a live `editorNodeVis` marker: the body follows the
   remote camera and the sprite rides the configured ray depth. Remote 2D
   participants get a live `assets/cursor_2d.tscn` node inside the editor's 2D
